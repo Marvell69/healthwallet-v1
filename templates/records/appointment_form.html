@@ -1,0 +1,46 @@
+{% extends "records/base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Appointment \u2014 HealthWallet{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit appointment{% else %}Add an appointment{% endif %}{% endblock %}
+
+{% block content %}
+<div class="hw-card" style="max-width:640px;">
+  <form method="post" novalidate {% if FEATURES.input_validation %}data-live-validate{% endif %}>
+    {% csrf_token %}
+    <div class="hw-form-grid">
+      <div class="hw-field full-width">
+        <label for="{{ form.provider.id_for_label }}">Provider</label>
+        {{ form.provider }}
+        <span class="hw-field-hint">The clinician or specialist you\u2019re seeing, e.g. \u201cDr Smith\u201d.</span>
+        {% for error in form.provider.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field full-width">
+        <label for="{{ form.reason.id_for_label }}">Reason</label>
+        {{ form.reason }}
+        {% for error in form.reason.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.date.id_for_label }}">Date</label>
+        {{ form.date }}
+        {% for error in form.date.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.time.id_for_label }}">Time</label>
+        {{ form.time }}
+        {% for error in form.time.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.location.id_for_label }}">Location</label>
+        {{ form.location }}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.status.id_for_label }}">Status</label>
+        {{ form.status }}
+      </div>
+    </div>
+    <div class="hw-form-actions">
+      <button type="submit" class="hw-btn hw-btn-primary">Save appointment</button>
+      <a href="{% url 'records:appointments' %}" class="hw-btn hw-btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

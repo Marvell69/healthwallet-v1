@@ -1,0 +1,93 @@
+{% extends "records/base.html" %}
+{% block title %}Search \u2014 HealthWallet{% endblock %}
+{% block page_title %}Search results{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">{% if query %}Showing results for \u201c{{ query }}\u201d{% else %}Search across your medications, appointments, history and allergies{% endif %}</p>{% endblock %}
+
+{% block content %}
+{% if query %}
+  {% with total=results.history|length|add:results.medications|length|add:results.appointments|length|add:results.allergies|length %}
+  {% if total == 0 %}
+    <div class="hw-card">
+      <div class="hw-empty">
+        <div class="hw-empty-icon">&#128269;</div>
+        <p>No results found for \u201c{{ query }}\u201d.</p>
+      </div>
+    </div>
+  {% else %}
+
+    {% if results.medications %}
+    <div class="hw-card">
+      <div class="hw-card-header"><h2>Medications</h2></div>
+      <ul class="hw-list">
+        {% for med in results.medications %}
+          <li class="hw-list-item">
+            <div>
+              <div class="hw-item-title">{{ med.name }} {{ med.dosage }}</div>
+              <div class="hw-item-sub">{{ med.frequency }} &middot; started {{ med.start_date|date:"j M Y" }}</div>
+            </div>
+            <a href="{% url 'records:medication_edit' med.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">View</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if results.appointments %}
+    <div class="hw-card">
+      <div class="hw-card-header"><h2>Appointments</h2></div>
+      <ul class="hw-list">
+        {% for appt in results.appointments %}
+          <li class="hw-list-item">
+            <div>
+              <div class="hw-item-title">{{ appt.provider }} \u2014 {{ appt.reason }}</div>
+              <div class="hw-item-sub">{{ appt.date|date:"j F Y" }} at {{ appt.time|time:"g:i A" }}</div>
+            </div>
+            <a href="{% url 'records:appointment_edit' appt.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">View</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if results.history %}
+    <div class="hw-card">
+      <div class="hw-card-header"><h2>Medical history</h2></div>
+      <ul class="hw-list">
+        {% for record in results.history %}
+          <li class="hw-list-item">
+            <div>
+              <div class="hw-item-title">{{ record.title }}</div>
+              <div class="hw-item-sub">{{ record.date|date:"j F Y" }}</div>
+            </div>
+            <a href="{% url 'records:medical_history_edit' record.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">View</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if results.allergies %}
+    <div class="hw-card">
+      <div class="hw-card-header"><h2>Allergies</h2></div>
+      <ul class="hw-list">
+        {% for allergy in results.allergies %}
+          <li class="hw-list-item">
+            <div class="hw-item-title">{{ allergy.allergen }}</div>
+            <span class="hw-badge hw-badge-plain">{{ allergy.get_reaction_severity_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+  {% endif %}
+  {% endwith %}
+{% else %}
+  <div class="hw-card">
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128269;</div>
+      <p>Type into the search bar above to look across your whole record.</p>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

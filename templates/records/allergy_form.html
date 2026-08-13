@@ -1,0 +1,36 @@
+{% extends "records/base.html" %}
+{% block title %}Add Allergy \u2014 HealthWallet{% endblock %}
+{% block page_title %}Add an allergy{% endblock %}
+
+{% block content %}
+<div class="hw-card" style="max-width:560px;">
+  <form method="post" novalidate {% if FEATURES.input_validation %}data-live-validate{% endif %}>
+    {% csrf_token %}
+    <div class="hw-form-grid">
+      <div class="hw-field full-width">
+        <label for="{{ form.allergen.id_for_label }}">Allergen</label>
+        {{ form.allergen }}
+        {% for error in form.allergen.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field full-width">
+        <label for="{{ form.reaction_severity.id_for_label }}">Reaction severity</label>
+        {{ form.reaction_severity }}
+        {% for error in form.reaction_severity.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.date_identified.id_for_label }}">Date identified</label>
+        {{ form.date_identified }}
+        {% for error in form.date_identified.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field full-width">
+        <label for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+      </div>
+    </div>
+    <div class="hw-form-actions">
+      <button type="submit" class="hw-btn hw-btn-primary">Save allergy</button>
+      <a href="{% url 'records:allergies' %}" class="hw-btn hw-btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

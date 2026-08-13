@@ -1,0 +1,49 @@
+{% extends "records/base.html" %}
+{% block title %}Appointments \u2014 HealthWallet{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Upcoming and past appointments with your healthcare providers.</p>{% endblock %}
+
+{% block content %}
+<div class="hw-page-header">
+  <div></div>
+  <a href="{% url 'records:appointment_add' %}" class="hw-btn hw-btn-primary">+ Add appointment</a>
+</div>
+
+<div class="hw-card">
+  {% if appointments %}
+    <ul class="hw-list">
+      {% for appt in appointments %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ appt.provider }} \u2014 {{ appt.reason }}</div>
+            <div class="hw-item-sub">
+              {{ appt.date|date:"l, j F Y" }} at {{ appt.time|time:"g:i A" }}
+              {% if appt.location %} &middot; {{ appt.location }}{% endif %}
+              {% if not FEATURES.colour_badges %} &middot; {{ appt.get_status_display }}{% endif %}
+            </div>
+          </div>
+          <div class="hw-item-actions">
+            {% if FEATURES.colour_badges %}
+              <span class="hw-badge {% if appt.status == 'upcoming' %}hw-badge-teal{% elif appt.status == 'cancelled' %}hw-badge-danger{% else %}hw-badge-plain{% endif %}">{{ appt.get_status_display }}</span>
+            {% endif %}
+            <a href="{% url 'records:appointment_edit' appt.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Edit</a>
+            {% if FEATURES.undo_delete %}
+              <a href="{% url 'records:appointment_delete' appt.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</a>
+            {% else %}
+              <form method="post" action="{% url 'records:appointment_delete' appt.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128197;</div>
+      <p>No appointments on record yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

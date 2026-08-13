@@ -1,0 +1,75 @@
+{% extends "records/base.html" %}
+{% block title %}Medications \u2014 HealthWallet{% endblock %}
+{% block page_title %}Medications{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Everything you\u2019re currently taking, and what you\u2019ve taken before.</p>{% endblock %}
+
+{% block content %}
+
+{% if FEATURES.quick_add %}
+<form method="post" class="hw-quickadd" {% if FEATURES.input_validation %}data-live-validate{% endif %}>
+  {% csrf_token %}
+  <div class="hw-field">
+    <label for="{{ quick_add_form.name.id_for_label }}">Quick add \u2014 name</label>
+    {{ quick_add_form.name }}
+  </div>
+  <div class="hw-field">
+    <label for="{{ quick_add_form.dosage.id_for_label }}">Dosage</label>
+    {{ quick_add_form.dosage }}
+  </div>
+  <div class="hw-field">
+    <label for="{{ quick_add_form.frequency.id_for_label }}">Frequency</label>
+    {{ quick_add_form.frequency }}
+  </div>
+  <div class="hw-field">
+    <label for="{{ quick_add_form.start_date.id_for_label }}">Start date</label>
+    {{ quick_add_form.start_date }}
+  </div>
+  <button type="submit" class="hw-btn hw-btn-amber">+ Quick add</button>
+</form>
+{% if quick_add_form.errors %}
+  <div class="hw-toast hw-toast-error" style="margin-top:-10px;">&#9888; Please check the quick-add fields \u2014 all four are required.</div>
+{% endif %}
+{% endif %}
+
+<div class="hw-page-header">
+  <div></div>
+  <a href="{% url 'records:medication_add' %}" class="hw-btn hw-btn-primary">+ Add medication{% if FEATURES.quick_add %} (full form){% endif %}</a>
+</div>
+
+<div class="hw-card">
+  {% if medications %}
+    <ul class="hw-list">
+      {% for med in medications %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ med.name }} {{ med.dosage }}</div>
+            <div class="hw-item-sub">
+              {{ med.frequency }} &middot; started {{ med.start_date|date:"j M Y" }}
+              {% if not FEATURES.colour_badges %} &middot; {{ med.get_status_display }}{% endif %}
+            </div>
+          </div>
+          <div class="hw-item-actions">
+            {% if FEATURES.colour_badges %}
+              <span class="hw-badge {% if med.status == 'active' %}hw-badge-teal{% elif med.status == 'paused' %}hw-badge-amber{% else %}hw-badge-plain{% endif %}">{{ med.get_status_display }}</span>
+            {% endif %}
+            <a href="{% url 'records:medication_edit' med.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Edit</a>
+            {% if FEATURES.undo_delete %}
+              <a href="{% url 'records:medication_delete' med.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</a>
+            {% else %}
+              <form method="post" action="{% url 'records:medication_delete' med.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128138;</div>
+      <p>No medications on record yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

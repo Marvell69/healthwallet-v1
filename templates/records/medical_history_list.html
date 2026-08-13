@@ -1,0 +1,47 @@
+{% extends "records/base.html" %}
+{% block title %}Medical History \u2014 HealthWallet{% endblock %}
+{% block page_title %}Medical History{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Diagnoses, procedures and ongoing conditions.</p>{% endblock %}
+
+{% block content %}
+<div class="hw-page-header">
+  <div></div>
+  <a href="{% url 'records:medical_history_add' %}" class="hw-btn hw-btn-primary">+ Add history entry</a>
+</div>
+
+<div class="hw-card">
+  {% if records %}
+    <ul class="hw-list">
+      {% for record in records %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ record.title }}</div>
+            <div class="hw-item-sub">
+              {{ record.date|date:"j F Y" }}
+              {% if FEATURES.colour_badges %} &middot; <span class="hw-badge hw-badge-plain">{{ record.get_category_display }}</span>{% else %} &middot; {{ record.get_category_display }}{% endif %}
+              {% if record.notes %} &middot; {{ record.notes|truncatechars:60 }}{% endif %}
+            </div>
+          </div>
+          <div class="hw-item-actions">
+            <a href="{% url 'records:medical_history_edit' record.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Edit</a>
+            {% if FEATURES.undo_delete %}
+              <a href="{% url 'records:medical_history_delete' record.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</a>
+            {% else %}
+              <form method="post" action="{% url 'records:medical_history_delete' record.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128203;</div>
+      <p>No medical history entries yet.</p>
+      <a href="{% url 'records:medical_history_add' %}" class="hw-btn hw-btn-primary hw-btn-sm">Add your first entry</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

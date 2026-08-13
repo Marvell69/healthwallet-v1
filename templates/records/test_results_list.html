@@ -1,0 +1,33 @@
+{% extends "records/base.html" %}
+{% block title %}Test Results — HealthWallet{% endblock %}
+{% block page_title %}Test Results{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Lab and diagnostic results shared by your care team.</p>{% endblock %}
+
+{% block content %}
+<div class="hw-card">
+  {% if results %}
+    <ul class="hw-list">
+      {% for result in results %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ result.test_name }}</div>
+            <div class="hw-item-sub">
+              {{ result.result_summary }} &middot; {{ result.date|date:"j M Y" }} &middot; {{ result.provider }}
+            </div>
+          </div>
+          <div class="hw-item-actions">
+            <span class="hw-badge {% if result.status == 'abnormal' %}hw-badge-amber{% else %}hw-badge-teal{% endif %}">
+              {{ result.get_status_display|upper }}
+            </span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#129514;</div>
+      <p>No test results on record yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

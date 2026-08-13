@@ -1,0 +1,35 @@
+{% extends "records/base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Add{% endif %} History Entry \u2014 HealthWallet{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit history entry{% else %}Add a medical history entry{% endif %}{% endblock %}
+
+{% block content %}
+<div class="hw-card" style="max-width:640px;">
+  <form method="post" novalidate {% if FEATURES.input_validation %}data-live-validate{% endif %}>
+    {% csrf_token %}
+    <div class="hw-form-grid">
+      <div class="hw-field full-width">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {% for error in form.title.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+      </div>
+      <div class="hw-field">
+        <label for="{{ form.date.id_for_label }}">Date</label>
+        {{ form.date }}
+        {% for error in form.date.errors %}<div class="hw-inline-error">&#9888; {{ error }}</div>{% endfor %}
+      </div>
+      <div class="hw-field full-width">
+        <label for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+      </div>
+    </div>
+    <div class="hw-form-actions">
+      <button type="submit" class="hw-btn hw-btn-primary">Save entry</button>
+      <a href="{% url 'records:medical_history' %}" class="hw-btn hw-btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in \u2014 HealthWallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="hw-auth-wrap">
+    <div class="hw-auth-card">
+      <div class="hw-auth-brand">
+        <div class="hw-brand-mark">HW</div>
+        <div class="hw-brand-name">HealthWallet</div>
+      </div>
+      <p class="hw-auth-sub">Sign in to view and manage your personal health record.</p>
+
+      {% if form.errors %}
+        <div class="hw-toast hw-toast-error">&#9888; Your username and password didn\u2019t match. Please try again.</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="hw-field" style="margin-bottom:16px;">
+          <label for="id_username">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="hw-field" style="margin-bottom:22px;">
+          <label for="id_password">Password</label>
+          {{ form.password }}
+        </div>
+        <button type="submit" class="hw-btn hw-btn-primary" style="width:100%; justify-content:center;">Sign in</button>
+      </form>
+
+      <div class="hw-demo-note">
+        This is a research prototype using fictional test data only.<br>
+        Demo login: <strong>testuser</strong> / <strong>Testpass123!</strong>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

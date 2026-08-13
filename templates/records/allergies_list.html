@@ -1,0 +1,47 @@
+{% extends "records/base.html" %}
+{% block title %}Allergies \u2014 HealthWallet{% endblock %}
+{% block page_title %}Allergies{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Known allergies and adverse reactions.</p>{% endblock %}
+
+{% block content %}
+<div class="hw-page-header">
+  <div></div>
+  <a href="{% url 'records:allergy_add' %}" class="hw-btn hw-btn-primary">+ Add allergy</a>
+</div>
+
+<div class="hw-card">
+  {% if allergies %}
+    <ul class="hw-list">
+      {% for allergy in allergies %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ allergy.allergen }}</div>
+            <div class="hw-item-sub">
+              Identified {{ allergy.date_identified|date:"j M Y" }}
+              {% if not FEATURES.colour_badges %} &middot; {{ allergy.get_reaction_severity_display }} reaction{% endif %}
+            </div>
+          </div>
+          <div class="hw-item-actions">
+            {% if FEATURES.colour_badges %}
+              <span class="hw-badge {% if allergy.reaction_severity == 'severe' %}hw-badge-danger{% elif allergy.reaction_severity == 'moderate' %}hw-badge-amber{% else %}hw-badge-plain{% endif %}">{{ allergy.get_reaction_severity_display }}</span>
+            {% endif %}
+            {% if FEATURES.undo_delete %}
+              <a href="{% url 'records:allergy_delete' allergy.pk %}" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</a>
+            {% else %}
+              <form method="post" action="{% url 'records:allergy_delete' allergy.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="hw-btn hw-btn-ghost hw-btn-sm">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#9888;&#65039;</div>
+      <p>No known allergies on record yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

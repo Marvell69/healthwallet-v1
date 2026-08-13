@@ -1,0 +1,141 @@
+{% extends "records/base.html" %}
+{% block title %}Dashboard \u2014 HealthWallet{% endblock %}
+{% block page_title %}Welcome back{% if user.first_name %}, {{ user.first_name }}{% endif %}{% endblock %}
+{% block page_sub %}<p class="hw-topbar-sub">Here\u2019s an overview of your personal health record.</p>{% endblock %}
+
+{% block content %}
+
+{% if FEATURES.summary_cards %}
+<div class="hw-summary-grid">
+  <div class="hw-summary-card is-enhanced">
+    <div class="hw-summary-label">Active medications</div>
+    <div class="hw-summary-value">{{ medication_count }}</div>
+    <div class="hw-summary-meta">currently prescribed</div>
+  </div>
+  <div class="hw-summary-card is-enhanced">
+    <div class="hw-summary-label">Upcoming appointments</div>
+    <div class="hw-summary-value">{{ upcoming_appointments|length }}</div>
+    <div class="hw-summary-meta">
+      {% if next_appointment %}next: {{ next_appointment.date|date:"j M" }} with {{ next_appointment.provider }}{% else %}none scheduled{% endif %}
+    </div>
+  </div>
+  <div class="hw-summary-card is-enhanced">
+    <div class="hw-summary-label">Medical history entries</div>
+    <div class="hw-summary-value">{{ history_count }}</div>
+    <div class="hw-summary-meta">diagnoses &amp; procedures</div>
+  </div>
+  <div class="hw-summary-card is-enhanced">
+    <div class="hw-summary-label">Known allergies</div>
+    <div class="hw-summary-value">{{ allergy_count }}</div>
+    <div class="hw-summary-meta">on record</div>
+  </div>
+</div>
+{% endif %}
+
+{% if FEATURES.progress_indicators %}
+<div class="hw-card">
+  <div class="hw-card-header">
+    <h2>Record completeness</h2>
+    <span class="hw-badge hw-badge-amber">{{ completeness_percent }}%</span>
+  </div>
+  <div class="hw-progress-track">
+    <div class="hw-progress-fill" style="width: {{ completeness_percent }}%;"></div>
+  </div>
+  <p class="hw-muted" style="font-size:13px; margin-top:10px; margin-bottom:0;">
+    Based on whether you have at least one entry in each section of your record.
+  </p>
+</div>
+{% endif %}
+
+{% if FEATURES.shortcut_buttons %}
+<div class="hw-card">
+  <div class="hw-card-header"><h2>Quick actions</h2></div>
+  <div style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="{% url 'records:medication_add' %}" class="hw-btn hw-btn-amber">+ Add medication</a>
+    <a href="{% url 'records:appointment_add' %}" class="hw-btn hw-btn-amber">+ Add appointment</a>
+    <a href="{% url 'records:medical_history_add' %}" class="hw-btn hw-btn-amber">+ Add history entry</a>
+    <a href="{% url 'records:allergy_add' %}" class="hw-btn hw-btn-amber">+ Add allergy</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="hw-card">
+  <div class="hw-card-header">
+    <h2>Upcoming appointments</h2>
+    <a href="{% url 'records:appointments' %}" class="hw-btn hw-btn-ghost hw-btn-sm">View all</a>
+  </div>
+  {% if upcoming_appointments %}
+    <ul class="hw-list">
+      {% for appt in upcoming_appointments %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ appt.provider }} \u2014 {{ appt.reason }}</div>
+            <div class="hw-item-sub">{{ appt.date|date:"l, j F Y" }} at {{ appt.time|time:"g:i A" }}{% if appt.location %} \u00b7 {{ appt.location }}{% endif %}</div>
+          </div>
+          {% if FEATURES.colour_badges %}
+            <span class="hw-badge hw-badge-teal">Upcoming</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128197;</div>
+      No upcoming appointments.
+    </div>
+  {% endif %}
+</div>
+
+<div class="hw-card">
+  <div class="hw-card-header">
+    <h2>Recent medical history</h2>
+    <a href="{% url 'records:medical_history' %}" class="hw-btn hw-btn-ghost hw-btn-sm">View all</a>
+  </div>
+  {% if recent_history %}
+    <ul class="hw-list">
+      {% for record in recent_history %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ record.title }}</div>
+            <div class="hw-item-sub">{{ record.date|date:"j F Y" }}</div>
+          </div>
+          {% if FEATURES.colour_badges %}
+            <span class="hw-badge hw-badge-plain">{{ record.get_category_display }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#128203;</div>
+      No medical history entries yet.
+    </div>
+  {% endif %}
+</div>
+
+<div class="hw-card">
+  <div class="hw-card-header">
+    <h2>Recent test results</h2>
+    <a href="{% url 'records:test_results' %}" class="hw-btn hw-btn-ghost hw-btn-sm">View all</a>
+  </div>
+  {% if recent_test_results %}
+    <ul class="hw-list">
+      {% for result in recent_test_results %}
+        <li class="hw-list-item">
+          <div>
+            <div class="hw-item-title">{{ result.test_name }}</div>
+            <div class="hw-item-sub">{{ result.result_summary }} &middot; {{ result.date|date:"j M Y" }} &middot; {{ result.provider }}</div>
+          </div>
+          <span class="hw-badge {% if result.status == 'abnormal' %}hw-badge-amber{% else %}hw-badge-teal{% endif %}">{{ result.get_status_display|upper }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="hw-empty">
+      <div class="hw-empty-icon">&#129514;</div>
+      No test results yet.
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
